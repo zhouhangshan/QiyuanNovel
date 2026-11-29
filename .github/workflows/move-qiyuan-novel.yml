@@ -1,0 +1,36 @@
+name: Move qiyuan-novel contents up
+
+on:
+  workflow_dispatch:   # 手动触发（也可以在 push 上触发，按需修改）
+
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Move files out of qiyuan-novel
+        run: |
+          shopt -s dotglob nullglob
+          if [ -d qiyuan-novel ]; then
+            mv -f qiyuan-novel/* .
+            rmdir qiyuan-novel
+          else
+            echo "qiyuan-novel 目录不存在，跳过"
+          fi
+
+      - name: Commit and push
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "没有变更，无需提交"
+          else
+            git commit -m "chore: move qiyuan-novel contents to repo root"
+            git push
+          fi
